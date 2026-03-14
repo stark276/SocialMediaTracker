@@ -1,0 +1,12 @@
+# Core
+anthropic>=0.40.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+schedule>=1.2.0
+
+# Analytics
+pandas>=2.0.0
+
+# Platform SDKs (install only what you need)
+# google-api-python-client>=2.100.0   # YouTube
+# tweepy>=4.14.0                       # Twitter / X

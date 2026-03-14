@@ -1,0 +1,49 @@
+name: Daily Social Media Report
+
+on:
+  schedule:
+    # Runs every day at 08:00 UTC — adjust timezone offset as needed
+    - cron: "0 8 * * *"
+  workflow_dispatch:    # allow manual trigger from GitHub UI
+
+jobs:
+  run-tracker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        working-directory: SocialMediaTracker
+        run: pip install -r requirements.txt
+
+      - name: Run SocialMediaTrackerAgent
+        working-directory: SocialMediaTracker
+        env:
+          ANTHROPIC_API_KEY:        ${{ secrets.ANTHROPIC_API_KEY }}
+          YOUTUBE_API_KEY:          ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_CHANNEL_ID:       ${{ secrets.YOUTUBE_CHANNEL_ID }}
+          INSTAGRAM_ACCESS_TOKEN:   ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID:        ${{ secrets.INSTAGRAM_USER_ID }}
+          TIKTOK_CLIENT_KEY:        ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET:     ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_USERNAME:          ${{ secrets.TIKTOK_USERNAME }}
+          TWITTER_BEARER_TOKEN:     ${{ secrets.TWITTER_BEARER_TOKEN }}
+          TWITTER_USERNAME:         ${{ secrets.TWITTER_USERNAME }}
+          LINKEDIN_ACCESS_TOKEN:    ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN:      ${{ secrets.LINKEDIN_PERSON_URN }}
+        run: python main.py
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-report-${{ github.run_id }}
+          path: SocialMediaTracker/reports/
+          retention-days: 90
